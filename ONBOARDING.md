@@ -48,10 +48,9 @@ Solicite cada item abaixo (pode ser em uma única mensagem ou um por vez, confor
 4. **Endereço completo** — Rua, número, complemento, CEP, cidade/UF
 5. **Telefone** — Ex.: "(11) 99999-9999"
 6. **E-mail** — Ex.: "contato@escritorio.adv.br"
-7. **Cor primária (hex)** — A cor principal da identidade visual. Ex.: `#1a3a5c`
-   - Se o usuário não souber o código hex, sugira usar uma ferramenta como [htmlcolorcodes.com](https://htmlcolorcodes.com/color-picker/) ou informe que pode usar uma cor padrão profissional como `#1a3a5c` (azul marinho).
-8. **Cor secundária / acento (hex)** — A cor de destaque (botões, valores em destaque). Ex.: `#c9a84b`
-   - Sugestão padrão caso não saiba: `#c9a84b` (dourado).
+7. **Cor primária (hex)** — A cor principal da identidade visual. Ex.: `#003366` (azul marinho) ou `#1a5c3a` (verde).
+   - Se o usuário não souber o código hex, sugira usar uma ferramenta como [htmlcolorcodes.com](https://htmlcolorcodes.com/color-picker/) ou informe que pode escolher uma cor padrão profissional.
+8. **Cor secundária / acento (hex)** — A cor de destaque (botões, valores em destaque). Ex.: `#b8960c` (dourado) ou `#c0392b` (vermelho).
 
 ---
 
