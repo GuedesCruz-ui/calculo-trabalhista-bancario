@@ -1,0 +1,24 @@
+# Dados proprietários do escritório — NUNCA versionar
+config/firm.json
+assets/letterhead.png
+assets/letterhead.jpg
+assets/letterhead.jpeg
+assets/letterhead.pdf
+
+# Outputs gerados pela skill
+/mnt/user-data/outputs/
+
+# Temporários e sistema
+*.tmp
+*.bak
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<!--
+TEMPLATE: Parecer de Cálculo Trabalhista Bancário (versão pública — configurar via config/firm.json)
+
+NOVO NA V2:
+- Marca de RASCUNHO no rodapé de todas as páginas
+- Citação de jurisprudência sempre com [VERIFICAR] e URL
+- Rodapé com versão da skill e data/hora para auditoria
+- Seções para os 9 novos pedidos (acúmulo, periculosidade, seguros, PPE, equiparação, doença, dispensa discriminatória, férias fracionadas, auxílio PCD)
+
+Como usar:
+1. Faça uma cópia para /home/claude/parecer_<nome>.html
+2. Substitua os placeholders {{...}} pelos dados reais.
+3. Para gerar o PDF, seguir o SKILL.md do skill `pdf` em /mnt/skills/public/pdf/
+
+PLACEHOLDERS PRINCIPAIS:
+- {{NOME_RECLAMANTE}}, {{CPF}}, {{BANCO}}, {{ADMISSAO}}, {{DEMISSAO}}, {{CARGO}}, {{UF}}
+- {{JORNADA_CONTRATUAL}}, {{JORNADA_EFETIVA}}
+- {{SALARIO_BASE}}, {{DIVISOR}}
+- {{DATA_PARECER}}, {{VERSAO_SKILL}}
+- {{SECOES_VERBAS}} — uma seção por verba
+- {{TABELA_RESUMO}} — quadro final
+- {{JURISPRUDENCIA}} — citações com [VERIFICAR] e URL
+- {{CONCLUSAO}}, {{RESSALVAS}}
+-->
+<head>
+  <meta charset="UTF-8">
+  <title>Rascunho — Parecer Trabalhista — {{NOME_RECLAMANTE}}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 2.5cm 2cm 3cm 2.5cm;
+      @bottom-center {
+        content: "RASCUNHO — exige revisão por advogado(a) responsável antes de qualquer uso processual ou entrega ao cliente";
+        font-size: 8pt;
+        color: #b03333;
+        font-style: italic;
+      }
+      @bottom-right { content: counter(page) " / " counter(pages); font-size: 9pt; color: #777; }
+    }
+    body { font-family: Georgia, "Times New Roman", serif; font-size: 11pt; line-height: 1.5; color: #1a1a1a; }
+    .marca-rascunho {
+      background: #fef2f2;
+      border: 2px solid #b03333;
+      color: #b03333;
+      padding: 8px 14px;
+      text-align: center;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      font-size: 11pt;
+    }
+    .timbre {
+      text-align: center;
+      border-bottom: 2px solid {{PRIMARY_COLOR}};
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+    .timbre h1 { font-size: 18pt; font-weight: bold; color: {{PRIMARY_COLOR}}; margin: 0; letter-spacing: 1px; }
+    .timbre .subtitulo { font-size: 10pt; color: #555; font-style: italic; }
+    h2 { color: {{PRIMARY_COLOR}}; border-bottom: 1px solid #ccc; padding-bottom: 4px; font-size: 13pt; margin-top: 24px; }
+    h3 { color: {{PRIMARY_COLOR}}; font-size: 12pt; margin-top: 18px; }
+    h4 { font-size: 11pt; color: {{PRIMARY_COLOR}}; margin-bottom: 4px; }
+    .titulo-parecer { text-align: center; font-size: 14pt; font-weight: bold; margin: 20px 0 24px; text-transform: uppercase; }
+    .ficha { width: 100%; border-collapse: collapse; margin: 12px 0 24px; }
+    .ficha td { border: 1px solid #ccc; padding: 6px 10px; vertical-align: top; }
+    .ficha td.label { background: #f0f4f8; font-weight: bold; width: 28%; }
+    .calculo-box { background: #f9fafb; border-left: 3px solid {{PRIMARY_COLOR}}; padding: 10px 14px; margin: 10px 0; font-family: "Courier New", monospace; font-size: 10pt; }
+    .premissa { background: #fff8e7; border-left: 3px solid #d4a017; padding: 8px 12px; margin: 10px 0; font-size: 10pt; }
+    .premissa strong { color: #8b6914; }
+    .resumo { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 11pt; }
+    .resumo th, .resumo td { border: 1px solid {{PRIMARY_COLOR}}; padding: 8px 10px; }
+    .resumo th { background: {{PRIMARY_COLOR}}; color: white; text-align: left; }
+    .resumo .total { background: #e6eef5; font-weight: bold; font-size: 12pt; }
+    .resumo td.valor { text-align: right; font-family: "Courier New", monospace; }
+    .juris { background: #f3f6f9; border-left: 3px solid #6b8e9a; padding: 10px 14px; margin: 10px 0; font-size: 10pt; }
+    .juris .verificar {
+      display: inline-block;
+      background: #fef2f2;
+      color: #b03333;
+      font-size: 8pt;
+      font-weight: bold;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-left: 4px;
+      letter-spacing: 0.5px;
+    }
+    .juris .fonte { font-size: 9pt; color: #555; font-style: italic; margin-top: 4px; }
+    .juris .url { word-break: break-all; }
+    .ressalvas { background: #fef2f2; border: 1px solid #f5c6c6; padding: 12px 16px; margin: 20px 0; font-size: 10pt; }
+    .ressalvas h3 { color: #b03333; margin-top: 0; }
+    .versao-info { font-size: 8pt; color: #888; text-align: center; margin-top: 24px; padding-top: 12px; border-top: 1px dotted #ccc; }
+  </style>
+</head>
+<body>
+  <div class="marca-rascunho">
+    📋 RASCUNHO — DOCUMENTO TÉCNICO PARA REVISÃO INTERNA
+  </div>
+
+  <div class="timbre">
+    <h1>{{FIRM_NAME}}</h1>
+    <div class="subtitulo">{{FIRM_TAGLINE}}</div>
+  </div>
+
+  <div class="titulo-parecer">Parecer Técnico-Jurídico e Memória de Cálculo</div>
+
+  <h2>1. Identificação</h2>
+  <table class="ficha">
+    <tr><td class="label">Reclamante</td><td>{{NOME_RECLAMANTE}}</td></tr>
+    <tr><td class="label">CPF</td><td>{{CPF}}</td></tr>
+    <tr><td class="label">Reclamado (banco)</td><td>{{BANCO}}</td></tr>
+    <tr><td class="label">Cargo</td><td>{{CARGO}}</td></tr>
+    <tr><td class="label">UF / cidade</td><td>{{UF}}</td></tr>
+    <tr><td class="label">Admissão</td><td>{{ADMISSAO}}</td></tr>
+    <tr><td class="label">Demissão / status</td><td>{{DEMISSAO}}</td></tr>
+    <tr><td class="label">Modalidade da rescisão</td><td>{{MODALIDADE_RESCISAO}}</td></tr>
+    <tr><td class="label">Tempo de contrato</td><td>{{TEMPO_CONTRATO}}</td></tr>
+    <tr><td class="label">Modo de entrevista usado</td><td>{{MODO_ENTREVISTA}}</td></tr>
+  </table>
+
+  <h2>2. Premissas adotadas</h2>
+  <p>Os cálculos a seguir foram realizados a partir das premissas informadas pelo reclamante e/ou pelo cliente solicitante:</p>
+  <table class="ficha">
+    <tr><td class="label">Jornada contratual</td><td>{{JORNADA_CONTRATUAL}}</td></tr>
+    <tr><td class="label">Jornada efetivamente cumprida</td><td>{{JORNADA_EFETIVA}}</td></tr>
+    <tr><td class="label">Batia ponto?</td><td>{{BATIA_PONTO}}</td></tr>
+    <tr><td class="label">Tinha subordinados?</td><td>{{TINHA_SUBORDINADOS}}</td></tr>
+    <tr><td class="label">Salário base</td><td>{{SALARIO_BASE}}</td></tr>
+    <tr><td class="label">Divisor aplicável</td><td>{{DIVISOR}} (Súmula 124 TST [VERIFICAR])</td></tr>
+    <tr><td class="label">Salário-hora normal</td><td>{{SALARIO_HORA}}</td></tr>
+    <tr><td class="label">CCT-FENABAN aplicável</td><td>{{CCT_REFERENCIA}}</td></tr>
+    <tr><td class="label">Adicional de HE (CCT)</td><td>{{PERCENTUAL_HE}}</td></tr>
+    <tr><td class="label">Período da apuração</td><td>{{PERIODO_CALCULO}}</td></tr>
+    <tr><td class="label">Atualização monetária</td><td>{{REGRA_ATUALIZACAO}}</td></tr>
+    <tr><td class="label">Reflexos aplicados</td><td>{{REFLEXOS_APLICADOS}}</td></tr>
+  </table>
+
+  <h2>3. Memória de cálculo</h2>
+
+  <!--
+  Para CADA verba calculada, repetir um bloco como o exemplo abaixo (SUBSTITUA HE pelo nome da verba).
+  Use os placeholders correspondentes.
+
+  As verbas possíveis (em ordem):
+  3.1  HE
+  3.2  Intervalo intrajornada
+  3.3  Sobreaviso
+  3.4  Verbas CCT (auxílio refeição/alimentação/home office/13ª cesta)
+  3.5  Danos materiais (celular, veículo, internet)
+  3.6  Danos morais
+  3.7  Acúmulo de funções (NOVO)
+  3.8  Periculosidade (NOVO)
+  3.9  Adicional venda de seguros (NOVO)
+  3.10 Remuneração variável / PPE (NOVO)
+  3.11 Equiparação salarial (NOVO)
+  3.12 Doença do trabalho (NOVO)
+  3.13 Dispensa discriminatória (NOVO)
+  3.14 Férias fracionadas (NOVO)
+  3.15 Auxílio creche / filho PCD (NOVO)
+  3.16 Verbas rescisórias (sob demanda)
+  3.17 Reflexos
+  3.18 Atualização monetária e juros
+  -->
+
+  <!-- ===== EXEMPLO BLOCO VERBA ===== -->
+  <h3>3.X — {{NOME_VERBA}}</h3>
+
+  <h4>Fundamento</h4>
+  <p>{{FUNDAMENTO}}</p>
+
+  <div class="premissa">
+    <strong>Premissas específicas:</strong> {{PREMISSAS}}
+  </div>
+
+  <h4>Fórmula</h4>
+  <div class="calculo-box">{{FORMULA}}</div>
+
+  <h4>Cálculo passo a passo</h4>
+  <div class="calculo-box">{{PASSO_A_PASSO}}</div>
+
+  <p><strong>Subtotal de {{NOME_VERBA}}:</strong> {{SUBTOTAL}}</p>
+  <!-- ===== FIM EXEMPLO BLOCO ===== -->
+
+  {{DEMAIS_SECOES_VERBAS}}
+
+  <h2>4. Quadro-resumo</h2>
+  <table class="resumo">
+    <thead>
+      <tr><th>Verba</th><th>Fundamento</th><th style="text-align:right">Valor (R$)</th></tr>
+    </thead>
+    <tbody>
+      {{LINHAS_RESUMO}}
+      <tr class="total">
+        <td colspan="2">TOTAL GERAL (estimativa)</td>
+        <td class="valor">{{TOTAL_GERAL}}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. Fundamentação jurisprudencial</h2>
+  <p>As citações abaixo foram obtidas em busca direta nos sites oficiais (TST, STF e TRT da {{UF}}). <strong>Cada citação está marcada como [VERIFICAR]</strong> — o advogado revisor deve abrir o link, confirmar o teor atual e remover a marcação antes da assinatura.</p>
+
+  {{BLOCOS_JURISPRUDENCIA}}
+  <!-- Cada bloco no formato:
+  <div class="juris">
+    <strong>Súmula 124 TST</strong> <span class="verificar">VERIFICAR</span>
+    <p>"Texto curto sob 15 palavras..." (ou paráfrase).</p>
+    <div class="fonte">Tribunal Superior do Trabalho. Disponível em:
+      <span class="url">https://...</span>. Consultado em DD/MM/AAAA.
+    </div>
+  </div>
+  -->
+
+  <h2>6. Conclusão</h2>
+  <p>{{CONCLUSAO}}</p>
+
+  <div class="ressalvas">
+    <h3>7. Ressalvas e limites do cálculo</h3>
+    <ul>
+      <li><strong>Documento em rascunho.</strong> Os valores são estimativos e dependem de revisão por advogado(a) responsável e auditoria documental (folhas de pagamento, cartões de ponto, extratos do FGTS, CCTs originais) antes de qualquer uso processual ou entrega ao cliente.</li>
+      <li>Cada citação jurisprudencial está marcada com [VERIFICAR] e exige conferência da redação atual no site do tribunal antes da assinatura.</li>
+      <li>O cálculo respeita o limite prescricional de 5 anos contados do ajuizamento (CF art. 7º XXIX), ressalvada a prescrição bienal pós-extinção. Recorte temporal adotado: {{RECORTE_PRESCRICIONAL}}.</li>
+      <li>A aplicabilidade de cada cláusula da CCT pressupõe sua vigência e registro no MTE no respectivo período.</li>
+      <li>Para pleitos sinalizados como "documentais" (ex.: PPE, doença ocupacional, equiparação), recomenda-se aprofundar a análise documental antes do ajuizamento.</li>
+      <li>Para os pontos sinalizados como controvertidos na jurisprudência, recomenda-se posicionamento estratégico explícito na petição inicial.</li>
+      <li>{{RESSALVAS_ESPECIFICAS}}</li>
+    </ul>
+  </div>
+
+  <p style="margin-top: 32px;">
+    {{CIDADE_ESCRITORIO}}, {{DATA_PARECER}}.<br><br>
+    <strong>{{FIRM_NAME}}</strong><br>
+    Departamento de Direito do Trabalho
+  </p>
+
+  <div class="versao-info">
+    Documento gerado por: skill <code>calculo-trabalhista-bancario {{VERSAO_SKILL}}</code> · Geração: {{DATA_HORA_GERACAO}} · Modo: {{MODO_ENTREVISTA}}<br>
+    <strong>Acompanha planilha Excel auditável: {{NOME_ARQUIVO_EXCEL}}</strong>
+  </div>
+</body>
+</html>
