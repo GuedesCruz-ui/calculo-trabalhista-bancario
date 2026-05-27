@@ -82,6 +82,26 @@ Esta seção documenta erros graves identificados em cálculos reais comparados 
 **Regra:** `Base FGTS mensal = Salário + HE + RSR + Equiparação + outras verbas salariais`. Calcular 8% sobre o total.
 **Ver:** `references/formulas.md §FGTS`
 
+### Erro 8 — Dispensa Discriminatória: período processual sem default ❌
+**Impacto:** divergência de R$67.000+ (62% da divergência total observada em caso real).
+**Causa:** cada execução assume um número diferente de "meses até julgamento" (3, 6, 12, 24...).
+**Regra:** DEFAULT = 24 meses (CNJ Justiça em Números — tempo médio TRT 1ª instância). Declarar explicitamente.
+**Fórmula:** `2 × Salário × 24 meses` (default) — advogado pode ajustar para 12 ou 36.
+**Ver:** `references/formulas.md §16`
+
+### Erro 9 — Acúmulo de Funções abaixo de 30% ❌
+**Impacto:** R$27.000+ a menos quando 10% é usado no lugar de 30%.
+**Causa:** "30% a 40%" sem default único — cada execução pode usar qualquer percentual.
+**Regra:** DEFAULT = 30%. Usar 40% apenas com jurisprudência do TRT local. NUNCA abaixo de 30%.
+**Regra 2:** Sempre incluir reflexos no total da verba (fator ≈ 1,36 sobre a base).
+**Ver:** `references/formulas.md §10`
+
+### Erro 10 — Periculosidade/Acúmulo sem reflexos no total apresentado ❌
+**Impacto:** R$10.000+ a menos por verba (reflexos omitidos do valor do dashboard).
+**Causa:** "Natureza salarial → cabe reflexos" não obrigava inclusão no total exibido.
+**Regra:** Verbas salariais DEVEM exibir base + reflexos como total único. Nunca a base isolada.
+**Ver:** `references/formulas.md §11` e `§10`
+
 ---
 
 ## 📊 Output: três arquivos sempre

@@ -325,11 +325,28 @@ Casos típicos no bancário:
 ### Fórmula
 ```
 Adicional = Salário base × Percentual × Meses de acúmulo
-Percentual usual: 30% a 40% — buscar jurisprudência do TRT da região para calibrar
 Total = Σ(adicionais mensais) corrigido por IPCA-E
 ```
 
-Natureza salarial → cabe reflexos (RSR, 13º, férias+1/3, FGTS, aviso prévio).
+### ⚠️ DEFAULT OBRIGATÓRIO — percentual
+```
+DEFAULT = 30%  (quando o advogado não especificar)
+Usar 40% somente com jurisprudência do TRT local que suporte — buscar e citar.
+NUNCA usar percentual abaixo de 30% — fora do range jurisprudencial consolidado.
+```
+
+### ⚠️ REFLEXOS OBRIGATÓRIOS — incluir no total apresentado
+Natureza salarial → reflexos são OBRIGATÓRIOS e devem ser calculados e somados:
+```
+Fator de reflexos estimado = 36%  (13%/12 + 11,11% férias + 8% FGTS + RSR ≈ 36%)
+Total Acúmulo c/ reflexos  = Adicional_base × 1,36
+
+Exemplo (sal R$3.739, 30%, 23 meses, fator 1,36):
+  Base     = 3.739 × 30% × 23 = R$25.799,10
+  Reflexos = R$25.799,10 × 36% = R$9.288
+  Total    = R$35.087  ← este é o valor a apresentar no dashboard
+```
+O dashboard deve exibir o total COM reflexos. Nunca a base isolada.
 
 ---
 
@@ -339,12 +356,24 @@ Natureza salarial → cabe reflexos (RSR, 13º, férias+1/3, FGTS, aviso prévio
 
 ### Fórmula
 ```
-Adicional = Salário base × 30% × meses de exposição
+Adicional_base = Salário base × 30% × meses de exposição
 Total = Σ corrigido por IPCA-E
 ```
 
 Atenção: incide sobre o **salário base** (Súmula 191 TST — verificar versão atual via web_search).
-Natureza salarial → cabe reflexos.
+
+### ⚠️ REFLEXOS OBRIGATÓRIOS — incluir no total apresentado
+Natureza salarial → reflexos são OBRIGATÓRIOS e devem ser calculados e somados:
+```
+Fator de reflexos estimado = 36%  (13%/12 + 11,11% férias + 8% FGTS + RSR ≈ 36%)
+Total Periculosidade c/ reflexos = Adicional_base × 1,36
+
+Exemplo (sal R$3.739, 30%, 23 meses):
+  Base     = 3.739 × 30% × 23 = R$25.799,10
+  Reflexos = R$25.799,10 × 36% = R$9.288
+  Total    = R$35.087  ← este é o valor a apresentar no dashboard
+```
+O dashboard deve exibir o total COM reflexos. Nunca a base isolada.
 
 ---
 
@@ -443,6 +472,20 @@ Atenção: exige laudo médico ou perícia. Anotar no parecer.
 Indenização = (Salário × meses entre dispensa e julgamento) × 2 + reflexos
 Total corrigido = Σ corrigido por IPCA-E
 ```
+
+### ⚠️ DEFAULT OBRIGATÓRIO — período processual (fonte de divergência crítica)
+```
+Quando o advogado NÃO informar o período estimado até julgamento:
+  DEFAULT = 24 meses  (tempo médio TRT 1ª instância — CNJ Justiça em Números)
+  Valor padrão = 2 × Salário × 24
+
+  Alternativas que o advogado pode escolher explicitamente:
+    12 meses → TRT com pauta célere
+    24 meses → DEFAULT (TRT médio)
+    36 meses → varas com alta carga processual
+```
+SEMPRE declarar explicitamente no parecer e no dashboard qual período foi assumido.
+NUNCA calcular sem declarar — é a principal causa de divergência entre execuções.
 
 ---
 

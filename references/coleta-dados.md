@@ -72,6 +72,11 @@ Para cada item abaixo, perguntar via `ask_user_input_v0` se o usuário quer plei
   > - 75% (CCT FENABAN — mais favorável ao reclamante, mas pode ser contestado pelo banco)
   > Se não souber, use 50% como padrão conservador."
 
+  **DEFAULT quando dados chegam sem confirmação explícita = 50% (CLT)**
+  ⚠️ Qualquer que seja o percentual usado, declarar EXPLICITAMENTE no G1 (confirmação de premissas):
+  > "Adicional de HE adotado: **50% CLT** (conservador). Para usar 75% CCT FENABAN, confirmar com o advogado."
+  Nunca silenciar sobre o percentual usado — é fonte crítica de divergência entre execuções.
+
   **D1.b — Quantidade de HE:**
   > "Quantas horas extras por dia o reclamante fazia? E em quantos dias por semana (incluindo sábado se trabalhava)?"
   > Não usar estimativa de 44h/mês como padrão — calcular a partir da resposta:
@@ -111,10 +116,11 @@ Para cada item abaixo, perguntar via `ask_user_input_v0` se o usuário quer plei
 - **Recebia algum valor por km?** (quantifica diferença a pleitear)
 - **Usava celular pessoal a serviço? Internet em home office sem auxílio?**
 - Itens típicos e referências práticas do escritório:
-  - Celular pessoal (~R$ 120/mês)
+  - Celular pessoal: **DEFAULT = R$ 120/mês** (não usar R$80 — este é o valor de referência do escritório)
   - Veículo particular (~R$ 300/mês — pode variar conforme km)
   - Internet/luz em home office
 - Para cada item: valor mensal pleiteado e período.
+- ⚠️ Quando o advogado não informar o valor do celular, usar **R$ 120/mês** como default determinístico.
 
 ### D6 — Danos morais (perguntas qualitativas do script)
 - **Já teve problema com a chefia?**
